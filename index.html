@@ -6,78 +6,40 @@
 <title>贪吃蛇</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-body {
-  display:flex; justify-content:center; align-items:center;
-  min-height:100vh; background:#0a0a14; font-family:'Segoe UI',sans-serif;
-  flex-direction:column; gap:10px; user-select:none; padding:10px;
-  touch-action:manipulation;
-}
-.header { display:flex; align-items:center; gap:12px; }
+body { display:flex; justify-content:center; align-items:center; min-height:100vh; background:#0a0a14; font-family:'Segoe UI',sans-serif; flex-direction:column; gap:10px; user-select:none; padding:10px; touch-action:manipulation; }
 h1 { color:#4ecca3; font-size:26px; letter-spacing:3px; }
-
-.panel {
-  display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
-}
-.badge {
-  background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
-  border-radius:10px; padding:8px 14px; text-align:center; min-width:64px;
-}
+.panel { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+.badge { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:8px 14px; text-align:center; min-width:64px; }
 .badge .label { color:rgba(255,255,255,.4); font-size:10px; text-transform:uppercase; letter-spacing:1px; }
 .badge .value { color:#fff; font-size:22px; font-weight:700; }
 .badge .value.score { color:#4ecca3; }
 .badge .value.best { color:#f0a500; }
 .badge .value.len { color:#ccc; }
 .badge .value.ai-hp { color:#ff6b6b; }
-
-canvas {
-  border:2px solid rgba(78,204,163,.2); border-radius:10px;
-  box-shadow:0 0 50px rgba(78,204,163,.08); background:#0d0d1a;
-  max-width:100%; height:auto;
-}
-
+canvas { border:2px solid rgba(78,204,163,.2); border-radius:10px; box-shadow:0 0 50px rgba(78,204,163,.08); background:#0d0d1a; max-width:100%; height:auto; }
 .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-.btn {
-  padding:8px 18px; border:1px solid rgba(255,255,255,.12); border-radius:8px;
-  background:rgba(255,255,255,.05); color:rgba(255,255,255,.7);
-  font-size:13px; font-weight:600; cursor:pointer;
-  letter-spacing:.5px; transition:all .15s;
-}
+.btn { padding:8px 18px; border:1px solid rgba(255,255,255,.12); border-radius:8px; background:rgba(255,255,255,.05); color:rgba(255,255,255,.7); font-size:13px; font-weight:600; cursor:pointer; letter-spacing:.5px; transition:all .15s; }
 .btn:hover { background:rgba(255,255,255,.1); }
 .btn:active { transform:scale(.96); }
 .btn.accent { border-color:#4ecca3; color:#4ecca3; }
 .btn.accent:hover { background:rgba(78,204,163,.12); }
-.btn.danger { border-color:#e94560; color:#e94560; }
-.btn.danger:hover { background:rgba(233,69,96,.12); }
-
 .msg { color:#e94560; font-size:18px; font-weight:bold; min-height:22px; text-align:center; }
 .msg.win { color:#4ecca3; }
 .hint { color:rgba(255,255,255,.3); font-size:11px; letter-spacing:1px; text-align:center; }
-
-/* D-pad */
 .dpad { display:grid; grid-template-columns:60px 60px 60px; grid-template-rows:60px 60px 60px; gap:4px; }
-.dpad button {
-  width:60px; height:60px; border:none; border-radius:12px;
-  background:rgba(255,255,255,.05); color:rgba(255,255,255,.6);
-  font-size:24px; cursor:pointer; display:flex; align-items:center; justify-content:center;
-  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
-}
+.dpad button { width:60px; height:60px; border:none; border-radius:12px; background:rgba(255,255,255,.05); color:rgba(255,255,255,.6); font-size:24px; cursor:pointer; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
 .dpad button:active { background:rgba(78,204,163,.2); color:#4ecca3; }
 .dpad .up { grid-column:2; grid-row:1; }
 .dpad .left { grid-column:1; grid-row:2; }
-.dpad .mid { grid-column:2; grid-row:2; font-size:12px; font-weight:bold; color:rgba(255,255,255,.2); background:rgba(255,255,255,.02); }
+.dpad .mid { grid-column:2; grid-row:2; font-size:12px; color:rgba(255,255,255,.2); background:rgba(255,255,255,.02); }
 .dpad .right { grid-column:3; grid-row:2; }
 .dpad .down { grid-column:2; grid-row:3; }
-
 @media (min-width:769px) { .dpad { display:none; } }
-@media (max-width:768px) {
-  h1 { font-size:20px; }
-  .badge { padding:6px 10px; min-width:50px; }
-  .badge .value { font-size:18px; }
-}
+@media (max-width:768px) { h1 { font-size:20px; } .badge { padding:6px 10px; min-width:50px; } .badge .value { font-size:18px; } }
 </style>
 </head>
 <body>
-<div class="header"><h1>贪吃蛇</h1></div>
+<h1>贪吃蛇</h1>
 <div class="panel">
   <div class="badge"><div class="label">得分</div><div class="value score" id="score">0</div></div>
   <div class="badge"><div class="label">最高</div><div class="value best" id="best">0</div></div>
@@ -92,11 +54,7 @@ canvas {
 </div>
 <div class="hint" id="hint"></div>
 <div class="dpad">
-  <button class="up">▲</button>
-  <button class="left">◀</button>
-  <button class="mid">GO</button>
-  <button class="right">▶</button>
-  <button class="down">▼</button>
+  <button class="up">▲</button><button class="left">◀</button><button class="mid">GO</button><button class="right">▶</button><button class="down">▼</button>
 </div>
 
 <script>
@@ -113,545 +71,310 @@ function resize() {
 resize();
 window.addEventListener('resize', resize);
 
-// ── Audio ──
+// Audio
 let audioCtx;
-function initAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-}
-function beep(freq, type, duration, vol, ramp) {
+function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
+function beep(f,t,d,v,r) {
   if (!audioCtx) return;
-  const t = audioCtx.currentTime;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, t);
-  if (ramp) osc.frequency.linearRampToValueAtTime(ramp, t + duration);
-  gain.gain.setValueAtTime(vol, t);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start(t);
-  osc.stop(t + duration);
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=t; o.frequency.setValueAtTime(f,audioCtx.currentTime);
+  if(r) o.frequency.linearRampToValueAtTime(r,audioCtx.currentTime+d);
+  g.gain.setValueAtTime(v,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);
+  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);
 }
-function sfxEat() {
-  beep(600, 'square', .08, .15, 900);
-  setTimeout(() => beep(900, 'square', .06, .1, 1200), 60);
-}
-function sfxDie() {
-  beep(200, 'sawtooth', .15, .3, 80);
-  setTimeout(() => beep(150, 'sawtooth', .12, .25, 60), 120);
-  setTimeout(() => beep(100, 'triangle', .1, .4, 40), 220);
-}
-function sfxAiHit() {
-  beep(300, 'square', .1, .2, 150);
-  setTimeout(() => beep(200, 'sawtooth', .08, .15, 80), 70);
-}
-function sfxAiDie() {
-  beep(400, 'square', .06, .2, 600);
-  setTimeout(() => beep(300, 'square', .06, .2, 500), 50);
-  setTimeout(() => beep(500, 'square', .1, .25, 800), 100);
-}
-function sfxWin() {
-  beep(400, 'square', .08, .2, 600);
-  setTimeout(() => beep(600, 'square', .08, .2, 800), 80);
-  setTimeout(() => beep(800, 'square', .12, .3, 1000), 160);
-}
+function sfxEat(){ beep(600,'square',.08,.15,900); setTimeout(()=>beep(900,'square',.06,.1,1200),60); }
+function sfxDie(){ beep(200,'sawtooth',.15,.3,80); setTimeout(()=>beep(150,'sawtooth',.12,.25,60),120); setTimeout(()=>beep(100,'triangle',.1,.4,40),220); }
+function sfxAiHit(){ beep(300,'square',.1,.2,150); }
+function sfxAiDie(){ beep(400,'square',.06,.2,600); setTimeout(()=>beep(300,'square',.06,.2,500),50); setTimeout(()=>beep(500,'square',.1,.25,800),100); }
 
-// ── State ──
-let snake, aiSnake, aiDir, aiHP, aiAlive, aiMoveCounter;
+// State
+let snake, aiSnake, aiDir, aiHP, aiAlive, aiStepTimer;
 let food, dir, nextDir, score, best, loop, speed, particles;
-let paused = false, gameOver = false, winReason = '';
-let time = 0;
+let paused=false, gameOver=false;
+let time=0;
 
 function init() {
-  // Player snake
-  snake = [{x:10, y:12}, {x:9, y:12}, {x:8, y:12}];
-  dir = {x:1, y:0}; nextDir = {x:1, y:0};
-  score = 0; speed = 140 - snake.length * 3; particles = [];
-  paused = false; gameOver = false; winReason = '';
+  snake=[{x:10,y:12},{x:9,y:12},{x:8,y:12}];
+  dir={x:1,y:0}; nextDir={x:1,y:0};
+  score=0; speed=140-snake.length*3; particles=[];
 
-  // AI snake - start on the other side
-  aiSnake = [{x:20, y:12}, {x:19, y:12}, {x:18, y:12}];
-  aiDir = {x:-1, y:0};
-  aiHP = 3;
-  aiAlive = true;
-  aiMoveCounter = 0;
+  // AI starts at bottom-right, far from player
+  aiSnake=[{x:26,y:20},{x:25,y:20},{x:24,y:20}];
+  aiDir={x:-1,y:0};
+  aiHP=3; aiAlive=true; aiStepTimer=0;
 
-  document.getElementById('score').textContent = '0';
-  document.getElementById('len').textContent = snake.length;
-  document.getElementById('msg').textContent = '';
-  document.getElementById('msg').className = 'msg';
-  document.getElementById('btnPause').textContent = '暂停';
-  updateAIHP();
-  best = parseInt(localStorage.getItem('snakeBest')||'0');
-  document.getElementById('best').textContent = best;
+  paused=false; gameOver=false;
+  document.getElementById('score').textContent='0';
+  document.getElementById('len').textContent=snake.length;
+  document.getElementById('msg').textContent='';
+  document.getElementById('msg').className='msg';
+  document.getElementById('btnPause').textContent='暂停';
+  document.getElementById('aiHp').textContent='♥♥♥';
+  best=parseInt(localStorage.getItem('snakeBest')||'0');
+  document.getElementById('best').textContent=best;
   placeFood();
 }
 
-function updateAIHP() {
-  const el = document.getElementById('aiHp');
-  let hearts = '';
-  for (let i=0; i<aiHP; i++) hearts += '♥';
-  for (let i=aiHP; i<3; i++) hearts += '♡';
-  el.textContent = hearts || '💀';
-}
-
 function placeFood() {
-  do {
-    food = {x:Math.floor(Math.random()*COLS), y:Math.floor(Math.random()*ROWS)};
-  } while (
-    snake.some(s => s.x===food.x && s.y===food.y) ||
-    (aiAlive && aiSnake.some(s => s.x===food.x && s.y===food.y))
-  );
-  food.bob = 0;
+  do { food={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}; }
+  while (snake.some(s=>s.x===food.x&&s.y===food.y)||(aiAlive&&aiSnake.some(s=>s.x===food.x&&s.y===food.y)));
+  food.bob=0;
 }
 
-function spawnParticles(x, y, color, count) {
-  for (let i=0; i<count; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const spd = 1 + Math.random() * 4;
-    particles.push({
-      x: x*GS+GS/2, y: y*GS+GS/2,
-      vx: Math.cos(angle)*spd, vy: Math.sin(angle)*spd,
-      life: 1, decay: 0.02+Math.random()*0.05,
-      color, size: 2 + Math.random()*3,
-    });
+function spawnParticles(x,y,color,count) {
+  for (let i=0;i<count;i++) {
+    const a=Math.random()*Math.PI*2,s=1+Math.random()*4;
+    particles.push({x:x*GS+GS/2,y:y*GS+GS/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,decay:.02+Math.random()*.05,color,size:2+Math.random()*3});
   }
 }
 
-function changeDir(dx, dy) {
-  if (paused || gameOver) return;
-  if (dx === -dir.x && dy === -dir.y) return;
-  nextDir = {x:dx, y:dy};
+function hitsSnake(x,y,s) { return s.some(seg=>seg.x===x&&seg.y===y); }
+
+function changeDir(dx,dy) {
+  if (paused||gameOver) return;
+  if (dx===-dir.x&&dy===-dir.y) return;
+  nextDir={x:dx,y:dy};
 }
 
-function togglePause() {
-  if (gameOver) return;
-  paused = !paused;
-  document.getElementById('btnPause').textContent = paused ? '继续' : '暂停';
-  document.getElementById('msg').textContent = paused ? '已暂停' : '';
-  document.getElementById('msg').className = paused ? 'msg win' : 'msg';
-}
-
-function restart() {
-  if (loop) clearInterval(loop);
-  init();
-  startLoop();
-}
-
-// Check if a position collides with any snake body
-function hitsSnake(x, y, s) {
-  return s.some(seg => seg.x===x && seg.y===y);
-}
-
-// Check if position is valid (in bounds, not hitting walls, not in snake)
-function isValidCell(x, y, snakes) {
-  if (x<0||x>=COLS||y<0||y>=ROWS) return false;
-  for (const s of snakes) {
-    if (hitsSnake(x, y, s)) return false;
-  }
-  return true;
-}
-
-// AI: chase player's tail
 function aiThink() {
-  if (!aiAlive || gameOver) return;
+  if (!aiAlive||gameOver) return;
+  const target=snake[snake.length-1];
+  const head=aiSnake[0];
+  const body=snake.slice(0,-1);
+  const moves=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
+  let best=null,bestD=Infinity;
 
-  const target = snake[snake.length-1]; // player's tail
-  const head = aiSnake[0];
-
-  // Evaluate 4 directions
-  const moves = [
-    {dx:0, dy:-1}, {dx:0, dy:1}, {dx:-1, dy:0}, {dx:1, dy:0}
-  ];
-
-  let bestMove = null;
-  let bestDist = Infinity;
-
+  // Try safe moves first (avoid player body)
   for (const m of moves) {
-    // Don't reverse
-    if (m.dx === -aiDir.x && m.dy === -aiDir.y) continue;
-
-    const nx = head.x + m.dx;
-    const ny = head.y + m.dy;
-
-    // Must be valid - not hitting walls, itself, or player's body (except tail)
-    // AI can hit player's tail (that's a win for AI)
+    if (m.x===-aiDir.x&&m.y===-aiDir.y) continue;
+    const nx=head.x+m.x,ny=head.y+m.y;
     if (nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
-    if (hitsSnake(nx, ny, aiSnake)) continue;
-
-    // Distance to target (Manhattan)
-    const dist = Math.abs(nx - target.x) + Math.abs(ny - target.y);
-
-    // Penalty for hitting player body (not tail) - prefer not to
-    const bodyExceptTail = snake.slice(0, -1);
-    if (hitsSnake(nx, ny, bodyExceptTail)) {
-      // Still consider it but with penalty
-      const penalty = 50;
-      if (dist + penalty < bestDist) {
-        bestDist = dist + penalty;
-        bestMove = m;
-      }
-    } else if (dist < bestDist) {
-      bestDist = dist;
-      bestMove = m;
-    }
+    if (hitsSnake(nx,ny,aiSnake)) continue;
+    if (hitsSnake(nx,ny,body)) continue;
+    const d=Math.abs(nx-target.x)+Math.abs(ny-target.y);
+    if (d<bestD) { bestD=d; best=m; }
   }
-
-  // If no valid move, try any move that doesn't hit itself
-  if (!bestMove) {
+  // If stuck, allow hitting player body (AI takes damage)
+  if (!best) {
     for (const m of moves) {
-      if (m.dx === -aiDir.x && m.dy === -aiDir.y) continue;
-      const nx = head.x + m.dx;
-      const ny = head.y + m.dy;
-      if (nx>=0&&nx<COLS&&ny>=0&&ny<ROWS && !hitsSnake(nx, ny, aiSnake)) {
-        bestMove = m;
-        break;
-      }
+      if (m.x===-aiDir.x&&m.y===-aiDir.y) continue;
+      const nx=head.x+m.x,ny=head.y+m.y;
+      if (nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
+      if (hitsSnake(nx,ny,aiSnake)) continue;
+      const d=Math.abs(nx-target.x)+Math.abs(ny-target.y);
+      if (d<bestD) { bestD=d; best=m; }
     }
   }
+  if (!best) return; // No move possible, wait
 
-  if (!bestMove) { aiAlive = false; updateAIHP(); return; }
+  aiDir=best;
+  const newHead={x:head.x+aiDir.x,y:head.y+aiDir.y};
+  const tail=snake[snake.length-1];
 
-  aiDir = bestMove;
-
-  // Move AI snake
-  const newHead = {x: head.x + aiDir.x, y: head.y + aiDir.y};
-
-  // Check collision with player
-  const playerTail = snake[snake.length-1];
-  const playerBodyExceptTail = snake.slice(0, -1);
-
-  if (newHead.x === playerTail.x && newHead.y === playerTail.y) {
-    // AI bit player's tail → player dies
+  // Hit player tail → player dies
+  if (newHead.x===tail.x&&newHead.y===tail.y) {
     aiSnake.unshift(newHead);
-    die('你的尾巴被 AI 蛇咬到了！');
+    die('AI蛇咬到你的尾巴！');
     return;
   }
-
-  if (hitsSnake(newHead.x, newHead.y, playerBodyExceptTail)) {
-    // AI hit player's body → AI takes damage
+  // Hit player body → AI takes damage
+  if (hitsSnake(newHead.x,newHead.y,body)) {
     aiHP--;
-    updateAIHP();
+    document.getElementById('aiHp').textContent='♥'.repeat(aiHP)+'♡'.repeat(3-aiHP);
     sfxAiHit();
-    spawnParticles(newHead.x, newHead.y, '#ff6b6b', 8);
-    if (aiHP <= 0) {
-      aiAlive = false;
-      updateAIHP();
+    spawnParticles(newHead.x,newHead.y,'#ff6b6b',6);
+    if (aiHP<=0) {
+      aiAlive=false;
+      document.getElementById('aiHp').textContent='💀';
       sfxAiDie();
-      spawnParticles(newHead.x, newHead.y, '#ff4444', 20);
-      document.getElementById('msg').textContent = 'AI 蛇被击败！';
-      document.getElementById('msg').className = 'msg win';
-      winReason = 'aiDead';
-      // Don't grow AI, just remove it
+      spawnParticles(newHead.x,newHead.y,'#ff4444',15);
+      document.getElementById('msg').textContent='AI蛇被击败！';
+      document.getElementById('msg').className='msg win';
       return;
     }
-    // AI still alive, just move without growing
-    aiSnake.unshift(newHead);
-    aiSnake.pop();
+    aiSnake.unshift(newHead); aiSnake.pop();
     return;
   }
-
-  // Normal move - AI grows only when it doesn't hit player
-  aiSnake.unshift(newHead);
-  aiSnake.pop();
+  aiSnake.unshift(newHead); aiSnake.pop();
 }
 
 function step() {
-  if (paused || gameOver) return;
+  if (paused||gameOver) return;
   time++;
-
-  // Player move
-  dir = {x:nextDir.x, y:nextDir.y};
-  const head = {x:snake[0].x+dir.x, y:snake[0].y+dir.y};
-
-  // Player hits wall or self
-  if (head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||snake.some(s=>s.x===head.x&&s.y===head.y)) {
-    die('你撞到了墙壁或自己！'); return;
-  }
-
-  // Player hits AI snake body
-  if (aiAlive && hitsSnake(head.x, head.y, aiSnake)) {
-    die('你撞到了 AI 蛇！'); return;
-  }
-
+  dir={x:nextDir.x,y:nextDir.y};
+  const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if (head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||snake.some(s=>s.x===head.x&&s.y===head.y)) { die('你撞到了墙壁或自己！'); return; }
+  if (aiAlive&&hitsSnake(head.x,head.y,aiSnake)) { die('你撞到了AI蛇！'); return; }
   snake.unshift(head);
-  if (head.x===food.x && head.y===food.y) {
-    score += 10;
-    document.getElementById('score').textContent = score;
-    document.getElementById('len').textContent = snake.length;
-    spawnParticles(food.x, food.y, '#4ecca3', 10);
-    spawnParticles(food.x, food.y, '#fff', 4);
-    sfxEat();
-    placeFood();
-    speed = Math.max(45, 140 - snake.length * 3);
+  if (head.x===food.x&&head.y===food.y) {
+    score+=10;
+    document.getElementById('score').textContent=score;
+    document.getElementById('len').textContent=snake.length;
+    spawnParticles(food.x,food.y,'#4ecca3',10);
+    spawnParticles(food.x,food.y,'#fff',4);
+    sfxEat(); placeFood();
+    speed=Math.max(45,140-snake.length*3);
     clearInterval(loop);
-    loop = setInterval(() => { step(); draw(); }, speed);
-  } else {
-    snake.pop();
-  }
+    loop=setInterval(()=>{step();draw();},speed);
+  } else { snake.pop(); }
 
-  // AI move (slower - every 2 frames at early game, gradually faster)
+  // AI moves every 2 player steps (slower!)
   if (aiAlive) {
-    const aiSpeedRatio = 1.5; // AI is 1.5x slower than player
-    const aiStepFrames = Math.max(1, Math.floor(aiSpeedRatio));
-    aiMoveCounter++;
-    if (aiMoveCounter >= aiStepFrames) {
-      aiMoveCounter = 0;
-      aiThink();
-    }
-  }
-
-  // If AI died from biting player body, check win condition
-  if (winReason === 'aiDead' && gameOver !== true) {
-    // Player keeps playing
-    winReason = '';
+    aiStepTimer++;
+    if (aiStepTimer>=2) { aiStepTimer=0; aiThink(); }
   }
 }
 
-function die(reason) {
-  gameOver = true;
-  clearInterval(loop); loop=null;
+function die(msg) {
+  gameOver=true; clearInterval(loop); loop=null;
   sfxDie();
-  document.getElementById('msg').textContent = '游戏结束！' + reason;
-  document.getElementById('msg').className = 'msg';
-  document.getElementById('btnPause').textContent = '暂停';
-  if (score>best) {
-    best=score;
-    localStorage.setItem('snakeBest', best);
-    document.getElementById('best').textContent = best;
-  }
-  for (const s of snake) spawnParticles(s.x, s.y, '#e94560', 4);
-  spawnParticles(snake[0].x, snake[0].y, '#ffaa00', 12);
+  document.getElementById('msg').textContent='游戏结束！'+msg;
+  document.getElementById('msg').className='msg';
+  document.getElementById('btnPause').textContent='暂停';
+  if (score>best) { best=score; localStorage.setItem('snakeBest',best); document.getElementById('best').textContent=best; }
+  for (const s of snake) spawnParticles(s.x,s.y,'#e94560',4);
+  spawnParticles(snake[0].x,snake[0].y,'#ffaa00',12);
 }
 
 function draw() {
+  try {
   ctx.clearRect(0,0,canvas.width,canvas.height);
 
-  // subtle grid
-  ctx.strokeStyle='rgba(255,255,255,.015)';
-  ctx.lineWidth=0.5;
-  for (let x=0; x<=COLS; x++) { ctx.beginPath(); ctx.moveTo(x*GS,0); ctx.lineTo(x*GS,canvas.height); ctx.stroke(); }
-  for (let y=0; y<=ROWS; y++) { ctx.beginPath(); ctx.moveTo(0,y*GS); ctx.lineTo(canvas.width,y*GS); ctx.stroke(); }
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,.015)'; ctx.lineWidth=0.5;
+  for (let x=0;x<=COLS;x++){ctx.beginPath();ctx.moveTo(x*GS,0);ctx.lineTo(x*GS,canvas.height);ctx.stroke();}
+  for (let y=0;y<=ROWS;y++){ctx.beginPath();ctx.moveTo(0,y*GS);ctx.lineTo(canvas.width,y*GS);ctx.stroke();}
 
-  // food bobbing
-  food.bob = Math.sin(time * 0.15) * 3;
+  // Food
+  food.bob=Math.sin(time*.15)*3;
+  const fcx=food.x*GS+GS/2,fcy=food.y*GS+GS/2+food.bob;
+  const glow=ctx.createRadialGradient(fcx,fcy,2,fcx,fcy,GS*1.2);
+  glow.addColorStop(0,'rgba(233,69,96,.5)');glow.addColorStop(0.5,'rgba(233,69,96,.1)');glow.addColorStop(1,'transparent');
+  ctx.fillStyle=glow;ctx.fillRect(food.x*GS-GS,food.y*GS-GS,GS*3,GS*3);
+  ctx.fillStyle='#e94560';ctx.shadowColor='#e94560';ctx.shadowBlur=10;
+  ctx.beginPath();ctx.arc(fcx,fcy,GS/2-2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(fcx-2,fcy-3,GS/5,0,Math.PI*2);ctx.fill();
 
-  // food glow
-  const foodCx = food.x*GS+GS/2, foodCy = food.y*GS+GS/2 + food.bob;
-  const glow = ctx.createRadialGradient(foodCx, foodCy, 2, foodCx, foodCy, GS*1.2);
-  glow.addColorStop(0, 'rgba(233,69,96,.5)');
-  glow.addColorStop(0.5, 'rgba(233,69,96,.1)');
-  glow.addColorStop(1, 'transparent');
-  ctx.fillStyle=glow;
-  ctx.fillRect(food.x*GS-GS, food.y*GS-GS, GS*3, GS*3);
-
-  // food
-  ctx.fillStyle='#e94560';
-  ctx.shadowColor='#e94560'; ctx.shadowBlur=10;
-  ctx.beginPath();
-  ctx.arc(foodCx, foodCy, GS/2-2, 0, Math.PI*2);
-  ctx.fill();
-  ctx.shadowBlur=0;
-
-  // highlight
-  ctx.fillStyle='rgba(255,255,255,.25)';
-  ctx.beginPath();
-  ctx.arc(foodCx-2, foodCy-3, GS/5, 0, Math.PI*2);
-  ctx.fill();
-
-  // ── AI snake ──
+  // AI Snake (bright red, drawn first so player draws on top)
   if (aiAlive) {
-    for (let i = aiSnake.length-1; i >= 0; i--) {
-      const s = aiSnake[i], cx = s.x*GS+GS/2, cy = s.y*GS+GS/2;
-      const t = i / Math.max(1, aiSnake.length-1);
-      const hue = 0, sat = 55 + 25*(1-t), lit = 25 + 35*t;
-
-      if (i===0) {
-        ctx.fillStyle = `hsla(${hue},${sat+25}%,${lit+20}%,1)`;
-        ctx.shadowColor = `hsla(${hue},${sat}%,${lit}%,0.8)`;
-        ctx.shadowBlur = 10;
-      } else {
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, GS/2-2);
-        g.addColorStop(0, `hsla(${hue},${sat}%,${lit+8}%,0.85)`);
-        g.addColorStop(1, `hsla(${hue},${sat-10}%,${lit-5}%,0.7)`);
-        ctx.fillStyle = g;
-        ctx.shadowColor = `hsla(${hue},${sat}%,${lit}%,0.5)`;
-        ctx.shadowBlur = 4;
-      }
-      const pad = i===0 ? 1 : 2;
-      roundRect(s.x*GS+pad, s.y*GS+pad, GS-pad*2, GS-pad*2, i===0 ? 8 : 6);
+    for (let i=aiSnake.length-1;i>=0;i--) {
+      const s=aiSnake[i],cx=s.x*GS+GS/2,cy=s.y*GS+GS/2;
+      ctx.fillStyle=i===0?'#ff4444':`rgb(${200-30*i},${50-10*i},${50-10*i})`;
+      ctx.shadowColor=i===0?'#ff4444':'#cc3333';ctx.shadowBlur=i===0?8:3;
+      const pad=i===0?1:2;
+      roundRect(s.x*GS+pad,s.y*GS+pad,GS-pad*2,GS-pad*2,i===0?8:5);
     }
-    ctx.shadowBlur = 0;
-
-    // AI eyes
-    const ah = aiSnake[0];
-    const ahcx = ah.x*GS+GS/2, ahcy = ah.y*GS+GS/2;
-    const aeyeOff = 5;
-    let ae1x, ae1y, ae2x, ae2y;
-    if (aiDir.x===1)      { ae1x=ahcx+aeyeOff; ae1y=ahcy-4; ae2x=ahcx+aeyeOff; ae2y=ahcy+5; }
-    else if (aiDir.x===-1){ ae1x=ahcx-aeyeOff; ae1y=ahcy-4; ae2x=ahcx-aeyeOff; ae2y=ahcy+5; }
-    else if (aiDir.y===1) { ae1x=ahcx-4; ae1y=ahcy+aeyeOff; ae2x=ahcx+5; ae2y=ahcy+aeyeOff; }
-    else                   { ae1x=ahcx-4; ae1y=ahcy-aeyeOff; ae2x=ahcx+5; ae2y=ahcy-aeyeOff; }
-
-    ctx.fillStyle='#fff';
-    ctx.shadowColor='#fff'; ctx.shadowBlur=2;
-    ctx.beginPath(); ctx.arc(ae1x, ae1y, 4, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(ae2x, ae2y, 4, 0, Math.PI*2); ctx.fill();
     ctx.shadowBlur=0;
-    ctx.fillStyle='#111';
-    ctx.beginPath(); ctx.arc(ae1x+aiDir.x*1.5, ae1y+aiDir.y*1.5, 2, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(ae2x+aiDir.x*1.5, ae2y+aiDir.y*1.5, 2, 0, Math.PI*2); ctx.fill();
+    // AI eyes
+    const ah=aiSnake[0],ahx=ah.x*GS+GS/2,ahy=ah.y*GS+GS/2;
+    ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=2;
+    ctx.beginPath();ctx.arc(ahx-3,ahy-3,3,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(ahx+3,ahy-3,3,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='#111';
+    ctx.beginPath();ctx.arc(ahx-3+aiDir.x,ahy-3+aiDir.y,1.5,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(ahx+3+aiDir.x,ahy-3+aiDir.y,1.5,0,Math.PI*2);ctx.fill();
   }
 
-  // ── Player snake ──
-  for (let i=snake.length-1; i>=0; i--) {
-    const s=snake[i], cx=s.x*GS+GS/2, cy=s.y*GS+GS/2;
-    const t = i / Math.max(1, snake.length-1);
-    const hue1 = 150, hue2 = 200;
-    const hue = hue1 + (hue2-hue1) * (1-t);
-    const sat = 60 + 30 * (1-t);
-    const lit = 30 + 40 * t;
-    const alpha = 0.7 + 0.3 * (1-t);
-
-    if (i===0) {
+  // Player Snake (green)
+  for (let i=snake.length-1;i>=0;i--) {
+    const s=snake[i],cx=s.x*GS+GS/2,cy=s.y*GS+GS/2;
+    const t=i/Math.max(1,snake.length-1);
+    const hue=150+(200-150)*(1-t),sat=60+30*(1-t),lit=30+40*t;
+    if(i===0){
       ctx.fillStyle=`hsla(${hue},${sat+20}%,${lit+15}%,1)`;
-      ctx.shadowColor=`hsla(${hue},${sat}%,${lit}%,${alpha})`;
-      ctx.shadowBlur=10;
-    } else {
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, GS/2-2);
-      grad.addColorStop(0, `hsla(${hue},${sat}%,${lit+10}%,${alpha})`);
-      grad.addColorStop(1, `hsla(${hue},${sat-10}%,${lit-5}%,${alpha})`);
-      ctx.fillStyle = grad;
-      ctx.shadowColor=`hsla(${hue},${sat}%,${lit}%,${alpha})`;
-      ctx.shadowBlur=4;
+      ctx.shadowColor=`hsla(${hue},${sat}%,${lit}%,.8)`;ctx.shadowBlur=10;
+    }else{
+      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,GS/2-2);
+      g.addColorStop(0,`hsla(${hue},${sat}%,${lit+10}%,.8)`);
+      g.addColorStop(1,`hsla(${hue},${sat-10}%,${lit-5}%,.7)`);
+      ctx.fillStyle=g;ctx.shadowColor=`hsla(${hue},${sat}%,${lit}%,.5)`;ctx.shadowBlur=4;
     }
-    const pad = i===0?1:2;
-    roundRect(s.x*GS+pad, s.y*GS+pad, GS-pad*2, GS-pad*2, i===0?8:6);
+    const pad=i===0?1:2;
+    roundRect(s.x*GS+pad,s.y*GS+pad,GS-pad*2,GS-pad*2,i===0?8:6);
   }
   ctx.shadowBlur=0;
 
-  // Head eyes
-  const h=snake[0];
-  const hcx=h.x*GS+GS/2, hcy=h.y*GS+GS/2;
-  const eyeOff = 5;
-  let e1x, e1y, e2x, e2y;
-  if (dir.x===1)      { e1x=hcx+eyeOff; e1y=hcy-4; e2x=hcx+eyeOff; e2y=hcy+5; }
-  else if (dir.x===-1){ e1x=hcx-eyeOff; e1y=hcy-4; e2x=hcx-eyeOff; e2y=hcy+5; }
-  else if (dir.y===1) { e1x=hcx-4; e1y=hcy+eyeOff; e2x=hcx+5; e2y=hcy+eyeOff; }
-  else                { e1x=hcx-4; e1y=hcy-eyeOff; e2x=hcx+5; e2y=hcy-eyeOff; }
+  // Player eyes
+  const h=snake[0],hcx=h.x*GS+GS/2,hcy=h.y*GS+GS/2,eo=5;
+  let e1x,e1y,e2x,e2y;
+  if(dir.x===1){e1x=hcx+eo;e1y=hcy-4;e2x=hcx+eo;e2y=hcy+5;}
+  else if(dir.x===-1){e1x=hcx-eo;e1y=hcy-4;e2x=hcx-eo;e2y=hcy+5;}
+  else if(dir.y===1){e1x=hcx-4;e1y=hcy+eo;e2x=hcx+5;e2y=hcy+eo;}
+  else{e1x=hcx-4;e1y=hcy-eo;e2x=hcx+5;e2y=hcy-eo;}
+  ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=2;
+  ctx.beginPath();ctx.arc(e1x,e1y,4,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(e2x,e2y,4,0,Math.PI*2);ctx.fill();
+  ctx.shadowBlur=0;ctx.fillStyle='#111';
+  ctx.beginPath();ctx.arc(e1x+dir.x*1.5,e1y+dir.y*1.5,2,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(e2x+dir.x*1.5,e2y+dir.y*1.5,2,0,Math.PI*2);ctx.fill();
 
-  ctx.fillStyle='#fff';
-  ctx.shadowColor='#fff'; ctx.shadowBlur=2;
-  ctx.beginPath(); ctx.arc(e1x, e1y, 4, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(e2x, e2y, 4, 0, Math.PI*2); ctx.fill();
-  ctx.shadowBlur=0;
-  ctx.fillStyle='#111';
-  const px = dir.x*1.5, py = dir.y*1.5;
-  ctx.beginPath(); ctx.arc(e1x+px, e1y+py, 2, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(e2x+px, e2y+py, 2, 0, Math.PI*2); ctx.fill();
-
-  // Tail glow for AI target
-  if (aiAlive && snake.length > 0) {
-    const tail = snake[snake.length-1];
-    const tx = tail.x*GS+GS/2, ty = tail.y*GS+GS/2;
-    ctx.strokeStyle = 'rgba(255,100,100,0.4)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    ctx.arc(tx, ty, GS/2+2, 0, Math.PI*2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.lineWidth = 1;
+  // Particles
+  for(const p of particles){
+    p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;
+    if(p.life<=0)continue;
+    ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=4;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);ctx.fill();
   }
-
-  // particles
-  for (const p of particles) {
-    p.x+=p.vx; p.y+=p.vy; p.life-=p.decay;
-    if (p.life <= 0) continue;
-    ctx.globalAlpha = p.life;
-    ctx.fillStyle = p.color;
-    ctx.shadowColor = p.color;
-    ctx.shadowBlur = 4;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size*p.life, 0, Math.PI*2); ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  ctx.shadowBlur = 0;
+  ctx.globalAlpha=1;ctx.shadowBlur=0;
   particles=particles.filter(p=>p.life>0);
 
-  // pause overlay
-  if (paused) {
-    ctx.fillStyle='rgba(0,0,0,.55)';
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.fillStyle='#fff';
-    ctx.font='bold 28px "Segoe UI",sans-serif';
-    ctx.textAlign='center';
-    ctx.fillText('⏸ 已暂停', canvas.width/2, canvas.height/2);
-    ctx.textAlign='start';
+  // Pause overlay
+  if(paused){
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#fff';ctx.font='bold 28px "Segoe UI",sans-serif';ctx.textAlign='center';
+    ctx.fillText('⏸ 已暂停',canvas.width/2,canvas.height/2);ctx.textAlign='start';
+  }
+
+  // Debug panel
+  ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(canvas.width-200,0,200,70);
+  ctx.fillStyle='#fff';ctx.font='12px "Segoe UI",sans-serif';ctx.textAlign='right';
+  ctx.fillText(`AI: ${aiAlive?'存活':'死亡'} | HP:${aiHP} | 计时:${aiStepTimer} | (${aiAlive?aiSnake[0].x:'-'},${aiAlive?aiSnake[0].y:'-'})`,canvas.width-8,20);
+  ctx.fillText(`玩家: (${snake[0].x},${snake[0].y}) 尾:(${snake[snake.length-1].x},${snake[snake.length-1].y})`,canvas.width-8,40);
+  ctx.fillText(`speed:${speed}ms | 时间:${time}`,canvas.width-8,58);
+  ctx.textAlign='start';
+
+  } catch(e) {
+    ctx.fillStyle='#f00'; ctx.font='14px monospace';
+    ctx.fillText('ERROR: '+e.message, 10, 20);
   }
 }
 
-function roundRect(x,y,w,h,r) {
+function roundRect(x,y,w,h,r){
   ctx.beginPath();
-  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
   ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
-  ctx.closePath(); ctx.fill();
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();ctx.fill();
 }
 
-function startLoop() {
-  if (loop) clearInterval(loop);
-  loop = setInterval(() => { step(); draw(); }, speed);
-}
+function startLoop() { if(loop)clearInterval(loop); loop=setInterval(()=>{step();draw();},speed); }
 
-// ── Controls ──
-document.addEventListener('keydown', e => {
+// Controls
+document.addEventListener('keydown',e=>{
   initAudio();
-  if (e.key==='ArrowUp' || e.key==='w' || e.key==='W') { e.preventDefault(); changeDir(0,-1); }
-  else if (e.key==='ArrowDown' || e.key==='s' || e.key==='S') { e.preventDefault(); changeDir(0,1); }
-  else if (e.key==='ArrowLeft' || e.key==='a' || e.key==='A') { e.preventDefault(); changeDir(-1,0); }
-  else if (e.key==='ArrowRight' || e.key==='d' || e.key==='D') { e.preventDefault(); changeDir(1,0); }
-  else if (e.key===' ' || e.key==='Spacebar') { e.preventDefault(); togglePause(); }
-  else if (e.key==='r'||e.key==='R') { e.preventDefault(); restart(); }
+  if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){e.preventDefault();changeDir(0,-1);}
+  else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){e.preventDefault();changeDir(0,1);}
+  else if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();changeDir(-1,0);}
+  else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();changeDir(1,0);}
+  else if(e.key===' '){e.preventDefault();if(!gameOver){paused=!paused;document.getElementById('btnPause').textContent=paused?'继续':'暂停';document.getElementById('msg').textContent=paused?'已暂停':'';}}
+  else if(e.key==='r'||e.key==='R'){e.preventDefault();if(loop)clearInterval(loop);init();startLoop();}
 });
+document.getElementById('btnPause').addEventListener('click',()=>{initAudio();if(!gameOver){paused=!paused;document.getElementById('btnPause').textContent=paused?'继续':'暂停';document.getElementById('msg').textContent=paused?'已暂停':'';}});
+document.getElementById('btnRestart').addEventListener('click',()=>{initAudio();if(loop)clearInterval(loop);init();startLoop();});
+document.querySelector('.dpad .up').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();changeDir(0,-1);});
+document.querySelector('.dpad .down').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();changeDir(0,1);});
+document.querySelector('.dpad .left').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();changeDir(-1,0);});
+document.querySelector('.dpad .right').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();changeDir(1,0);});
+let tsx,tsy;
+canvas.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(e.touches.length===1){tsx=e.touches[0].clientX;tsy=e.touches[0].clientY;}},{passive:false});
+canvas.addEventListener('touchend',e=>{if(gameOver){if(loop)clearInterval(loop);init();startLoop();return;}if(tsx==null)return;const dx=(e.changedTouches[0]?.clientX||0)-tsx,dy=(e.changedTouches[0]?.clientY||0)-tsy;if(Math.max(Math.abs(dx),Math.abs(dy))<15)return;if(Math.abs(dx)>Math.abs(dy))changeDir(dx>0?1:-1,0);else changeDir(0,dy>0?1:-1);tsx=null;tsy=null;});
+canvas.addEventListener('click',()=>{initAudio();if(gameOver){if(loop)clearInterval(loop);init();startLoop();}});
+document.getElementById('hint').textContent=('ontouchstart' in window)?'滑动屏幕操控  |  躲避红色AI蛇！':'方向键/WASD移动 | 空格暂停 | R重开 | 躲避红色AI蛇！';
 
-document.getElementById('btnPause').addEventListener('click', () => { initAudio(); togglePause(); });
-document.getElementById('btnRestart').addEventListener('click', () => { initAudio(); restart(); });
-
-// D-pad
-document.querySelector('.dpad .up').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); changeDir(0,-1); });
-document.querySelector('.dpad .down').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); changeDir(0,1); });
-document.querySelector('.dpad .left').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); changeDir(-1,0); });
-document.querySelector('.dpad .right').addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); changeDir(1,0); });
-
-// Swipe
-let touchStartX, touchStartY;
-canvas.addEventListener('touchstart', e => {
-  e.preventDefault();
-  initAudio();
-  if (e.touches.length === 1) { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }
-}, {passive:false});
-canvas.addEventListener('touchend', e => {
-  if (gameOver) { restart(); return; }
-  if (touchStartX == null) return;
-  const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
-  const dy = (e.changedTouches[0]?.clientY || 0) - touchStartY;
-  const adx = Math.abs(dx), ady = Math.abs(dy);
-  if (Math.max(adx, ady) < 15) return;
-  if (adx > ady) changeDir(dx > 0 ? 1 : -1, 0);
-  else changeDir(0, dy > 0 ? 1 : -1);
-  touchStartX = null; touchStartY = null;
-});
-canvas.addEventListener('click', () => { initAudio(); if (gameOver) restart(); });
-
-// Mobile hint
-document.getElementById('hint').textContent = ('ontouchstart' in window)
-  ? '滑动屏幕或点击按钮操控  |  躲避红色 AI 蛇！'
-  : '方向键 / WASD 移动 | 空格 暂停 | R 重开 | 躲避红色 AI 蛇！';
-
-init(); startLoop(); draw();
+init();startLoop();draw();
 </script>
 </body>
 </html>

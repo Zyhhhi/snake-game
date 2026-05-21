@@ -3,297 +3,371 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>贪吃蛇</title>
+<title>贪吃蛇 · AI 对战</title>
 <style>
+:root {
+  --bg: #0b0d17;
+  --surface: rgba(255,255,255,.04);
+  --border: rgba(255,255,255,.06);
+  --text: #e2e8f0;
+  --text-muted: rgba(226,232,240,.45);
+  --green: #22d172;
+  --green-dim: rgba(34,209,114,.12);
+  --red: #ff4d5a;
+  --red-dim: rgba(255,77,90,.12);
+  --gold: #f59e0b;
+  --gold-dim: rgba(245,158,11,.12);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --shadow: 0 0 0 1px rgba(255,255,255,.04), 0 2px 16px rgba(0,0,0,.3);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-body { display:flex; justify-content:center; align-items:center; min-height:100vh; background:#0a0a14; font-family:'Segoe UI',sans-serif; flex-direction:column; gap:10px; user-select:none; padding:10px; touch-action:manipulation; }
-h1 { color:#4ecca3; font-size:26px; letter-spacing:3px; }
-.panel { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-.badge { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:8px 14px; text-align:center; min-width:64px; }
-.badge .label { color:rgba(255,255,255,.4); font-size:10px; text-transform:uppercase; letter-spacing:1px; }
-.badge .value { color:#fff; font-size:22px; font-weight:700; }
-.badge .value.score { color:#4ecca3; }
-.badge .value.best { color:#f0a500; }
-.badge .value.len { color:#ccc; }
-.badge .value.ai-hp { color:#ff6b6b; }
-canvas { border:2px solid rgba(78,204,163,.2); border-radius:10px; box-shadow:0 0 50px rgba(78,204,163,.08); background:#0d0d1a; max-width:100%; height:auto; }
-.actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
-.btn { padding:8px 18px; border:1px solid rgba(255,255,255,.12); border-radius:8px; background:rgba(255,255,255,.05); color:rgba(255,255,255,.7); font-size:13px; font-weight:600; cursor:pointer; letter-spacing:.5px; transition:all .15s; }
-.btn:hover { background:rgba(255,255,255,.1); }
-.btn:active { transform:scale(.96); }
-.btn.accent { border-color:#4ecca3; color:#4ecca3; }
-.btn.accent:hover { background:rgba(78,204,163,.12); }
-.msg { color:#e94560; font-size:18px; font-weight:bold; min-height:22px; text-align:center; }
-.msg.win { color:#4ecca3; }
-.hint { color:rgba(255,255,255,.3); font-size:11px; letter-spacing:1px; text-align:center; }
-.dpad { display:grid; grid-template-columns:60px 60px 60px; grid-template-rows:60px 60px 60px; gap:4px; }
-.dpad button { width:60px; height:60px; border:none; border-radius:12px; background:rgba(255,255,255,.05); color:rgba(255,255,255,.6); font-size:24px; cursor:pointer; display:flex; align-items:center; justify-content:center; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-.dpad button:active { background:rgba(78,204,163,.2); color:#4ecca3; }
-.dpad .up { grid-column:2; grid-row:1; }
-.dpad .left { grid-column:1; grid-row:2; }
-.dpad .mid { grid-column:2; grid-row:2; font-size:12px; color:rgba(255,255,255,.2); background:rgba(255,255,255,.02); }
-.dpad .right { grid-column:3; grid-row:2; }
-.dpad .down { grid-column:2; grid-row:3; }
-@media (min-width:769px) { .dpad { display:none; } }
-@media (max-width:768px) { h1 { font-size:20px; } .badge { padding:6px 10px; min-width:50px; } .badge .value { font-size:18px; } }
+html { background: var(--bg); }
+body {
+  display:flex; justify-content:center; align-items:center;
+  min-height:100vh; min-height:100dvh;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(34,209,114,.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(255,77,90,.04) 0%, transparent 50%),
+    var(--bg);
+  font-family:var(--font); flex-direction:column; gap:16px;
+  user-select:none; padding:16px; touch-action:manipulation;
+}
+
+/* ── Header ── */
+h1 {
+  font-size:28px; font-weight:800; letter-spacing:-0.5px;
+  background:linear-gradient(135deg, var(--green), #4ade80);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+  filter:drop-shadow(0 0 12px rgba(34,209,114,.25));
+}
+
+/* ── Stats Bar ── */
+.stats {
+  display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+}
+.stat {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:10px 16px;
+  text-align:center; min-width:72px; backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  transition:var(--transition);
+}
+.stat:hover { border-color:rgba(255,255,255,.12); transform:translateY(-1px); }
+.stat .lbl {
+  color:var(--text-muted); font-size:10px; font-weight:600;
+  text-transform:uppercase; letter-spacing:.8px; margin-bottom:2px;
+}
+.stat .val { color:var(--text); font-size:24px; font-weight:800; line-height:1.2; }
+.stat .val.g { color:var(--green); }
+.stat .val.y { color:var(--gold); }
+.stat .val.r { color:var(--red); }
+
+/* ── Canvas ── */
+.canvas-wrap {
+  position:relative;
+  border-radius:var(--radius-lg);
+  box-shadow:0 0 0 1px rgba(255,255,255,.04), 0 0 0 5px rgba(0,0,0,.4), 0 0 60px rgba(34,209,114,.06);
+  overflow:hidden;
+  transition:box-shadow var(--transition);
+}
+.canvas-wrap.danger { box-shadow:0 0 0 1px rgba(255,77,90,.3), 0 0 0 5px rgba(0,0,0,.4), 0 0 60px rgba(255,77,90,.2); }
+canvas {
+  display:block; background:#0d0f1c;
+  max-width:100%; height:auto;
+}
+
+/* ── Status message ── */
+.msg {
+  font-size:16px; font-weight:700; min-height:24px; text-align:center;
+  color:var(--red); letter-spacing:.3px;
+  transition: opacity var(--transition);
+}
+.msg.ok { color:var(--green); }
+
+/* ── Button Row ── */
+.actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+.btn {
+  padding:10px 22px; border-radius:var(--radius-sm);
+  font-size:14px; font-weight:600; cursor:pointer;
+  letter-spacing:.3px; transition:var(--transition);
+  font-family:var(--font); position:relative; overflow:hidden;
+}
+.btn-pri {
+  background:var(--green); color:#000; border:none;
+  box-shadow:0 2px 12px rgba(34,209,114,.25);
+}
+.btn-pri:hover { background:#1ed760; transform:translateY(-1px); box-shadow:0 4px 20px rgba(34,209,114,.35); }
+.btn-pri:active { transform:scale(.97); }
+.btn-ghost {
+  background:transparent; border:1px solid rgba(255,255,255,.12); color:var(--text);
+}
+.btn-ghost:hover { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.2); }
+.btn-ghost:active { transform:scale(.97); }
+
+/* ── Hint ── */
+.hint { color:var(--text-muted); font-size:12px; letter-spacing:.4px; text-align:center; }
+
+/* ── D-Pad ── */
+.dpad { display:none; gap:6px; }
+.dpad-row { display:flex; gap:6px; justify-content:center; }
+.dpad button {
+  width:56px; height:56px; border:none; border-radius:var(--radius-sm);
+  background:rgba(255,255,255,.06); color:rgba(255,255,255,.55);
+  font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  touch-action:manipulation; transition:var(--transition);
+}
+.dpad button:active { background:var(--green-dim); color:var(--green); transform:scale(.94); }
+.dpad .empty { background:transparent; pointer-events:none; }
+@media (max-width:768px) {
+  .dpad { display:flex; flex-direction:column; }
+  h1 { font-size:22px; }
+  .stat { padding:8px 12px; min-width:60px; }
+  .stat .val { font-size:20px; }
+}
 </style>
 </head>
 <body>
+
 <h1>贪吃蛇</h1>
-<div class="panel">
-  <div class="badge"><div class="label">得分</div><div class="value score" id="score">0</div></div>
-  <div class="badge"><div class="label">最高</div><div class="value best" id="best">0</div></div>
-  <div class="badge"><div class="label">长度</div><div class="value len" id="len">3</div></div>
-  <div class="badge"><div class="label">AI血量</div><div class="value ai-hp" id="aiHp">♥♥♥</div></div>
+
+<div class="stats">
+  <div class="stat"><div class="lbl">得分</div><div class="val g" id="score">0</div></div>
+  <div class="stat"><div class="lbl">最高</div><div class="val y" id="best">0</div></div>
+  <div class="stat"><div class="lbl">长度</div><div class="val" id="len">3</div></div>
+  <div class="stat"><div class="lbl">AI 血量</div><div class="val r" id="aiHp">♥♥♥</div></div>
 </div>
-<canvas id="c"></canvas>
+
+<div class="canvas-wrap" id="wrap">
+  <canvas id="c"></canvas>
+</div>
+
 <div class="msg" id="msg"></div>
+
 <div class="actions">
-  <button class="btn accent" id="btnPause">暂停</button>
-  <button class="btn" id="btnRestart">重新开始</button>
+  <button class="btn btn-pri" id="btnPause">⏯ 暂停</button>
+  <button class="btn btn-ghost" id="btnRestart">↺ 重来</button>
 </div>
+
 <div class="hint" id="hint"></div>
+
 <div class="dpad">
-  <button class="up">▲</button><button class="left">◀</button><button class="mid">GO</button><button class="right">▶</button><button class="down">▼</button>
+  <div class="dpad-row"><button class="empty"></button><button class="up">▲</button><button class="empty"></button></div>
+  <div class="dpad-row"><button class="left">◀</button><button class="empty"></button><button class="right">▶</button></div>
+  <div class="dpad-row"><button class="empty"></button><button class="down">▼</button><button class="empty"></button></div>
 </div>
 
 <script>
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-const GS = 20, COLS = 30, ROWS = 25;
+const C=document.getElementById('c'),X=C.getContext('2d');
+const GS=20,COLS=30,ROWS=25;
 
-function resize() {
-  const maxW = Math.min(window.innerWidth - 20, 600);
-  canvas.width = COLS * GS; canvas.height = ROWS * GS;
-  canvas.style.width = maxW + 'px';
-  canvas.style.height = (maxW * ROWS / COLS) + 'px';
+function resize(){
+  const mw=Math.min(window.innerWidth-32,600);
+  C.width=COLS*GS;C.height=ROWS*GS;
+  C.style.width=mw+'px';C.style.height=(mw*ROWS/COLS)+'px';
 }
-resize();
-window.addEventListener('resize', resize);
+resize();window.addEventListener('resize',resize);
 
-// Audio
-let audioCtx;
-function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
-function beep(f,t,d,v,r) {
-  if (!audioCtx) return;
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type=t; o.frequency.setValueAtTime(f,audioCtx.currentTime);
-  if(r) o.frequency.linearRampToValueAtTime(r,audioCtx.currentTime+d);
-  g.gain.setValueAtTime(v,audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);
-  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);
+// ── Audio ──
+let actx;
+function iA(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();}
+function bp(f,t,d,v,r){
+  if(!actx)return;
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=t;o.frequency.setValueAtTime(f,actx.currentTime);
+  if(r)o.frequency.linearRampToValueAtTime(r,actx.currentTime+d);
+  g.gain.setValueAtTime(v,actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
+  o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);
 }
-function sfxEat(){ beep(600,'square',.08,.15,900); setTimeout(()=>beep(900,'square',.06,.1,1200),60); }
-function sfxDie(){ beep(200,'sawtooth',.15,.3,80); setTimeout(()=>beep(150,'sawtooth',.12,.25,60),120); setTimeout(()=>beep(100,'triangle',.1,.4,40),220); }
-function sfxAiHit(){ beep(300,'square',.1,.2,150); }
-function sfxAiDie(){ beep(400,'square',.06,.2,600); setTimeout(()=>beep(300,'square',.06,.2,500),50); setTimeout(()=>beep(500,'square',.1,.25,800),100); }
+function eatSfx(){bp(660,'square',.07,.15,990);setTimeout(()=>bp(990,'square',.05,.1,1320),50);}
+function dieSfx(){bp(220,'sawtooth',.14,.3,90);setTimeout(()=>bp(170,'sawtooth',.11,.25,70),100);setTimeout(()=>bp(110,'triangle',.09,.4,50),200);}
+function aiHitSfx(){bp(330,'square',.09,.2,160);}
+function aiDieSfx(){bp(440,'square',.05,.2,660);setTimeout(()=>bp(330,'square',.05,.2,550),40);setTimeout(()=>bp(550,'square',.09,.25,880),90);}
 
-// State
-let snake, aiSnake, aiDir, aiHP, aiAlive, aiStepTimer;
-let food, dir, nextDir, score, best, loop, speed, particles;
-let paused=false, gameOver=false;
-let time=0;
+// ── State ──
+let snake,aiSnake,aiDir,aiHP,aiAlive,aiStepTimer;
+let food,dir,nextDir,score,best,loop,speed,particles;
+let paused=false,gameOver=false,time=0;
 
-function init() {
+function init(){
   snake=[{x:10,y:12},{x:9,y:12},{x:8,y:12}];
-  dir={x:1,y:0}; nextDir={x:1,y:0};
-  score=0; speed=140-snake.length*3; particles=[];
-
-  // AI starts at bottom-right, far from player
+  dir={x:1,y:0};nextDir={x:1,y:0};
+  score=0;speed=140-snake.length*3;particles=[];
   aiSnake=[{x:26,y:20},{x:25,y:20},{x:24,y:20}];
-  aiDir={x:-1,y:0};
-  aiHP=3; aiAlive=true; aiStepTimer=0;
-
-  paused=false; gameOver=false;
-  document.getElementById('score').textContent='0';
-  document.getElementById('len').textContent=snake.length;
-  document.getElementById('msg').textContent='';
-  document.getElementById('msg').className='msg';
-  document.getElementById('btnPause').textContent='暂停';
-  document.getElementById('aiHp').textContent='♥♥♥';
+  aiDir={x:-1,y:0};aiHP=3;aiAlive=true;aiStepTimer=0;
+  paused=false;gameOver=false;
+  Q('score').textContent='0';Q('len').textContent=snake.length;
+  Q('msg').textContent='';Q('msg').className='msg';
+  Q('btnPause').textContent='⏯ 暂停';
+  Q('aiHp').textContent='♥♥♥';Q('aiHp').parentElement.querySelector('.lbl').textContent='AI 血量';
+  Q('wrap').classList.remove('danger');
   best=parseInt(localStorage.getItem('snakeBest')||'0');
-  document.getElementById('best').textContent=best;
-  placeFood();
+  Q('best').textContent=best;placeFood();
 }
+function Q(id){return document.getElementById(id);}
 
-function placeFood() {
-  do { food={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}; }
-  while (snake.some(s=>s.x===food.x&&s.y===food.y)||(aiAlive&&aiSnake.some(s=>s.x===food.x&&s.y===food.y)));
+function placeFood(){
+  do{food={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)};}
+  while(snake.some(s=>s.x===food.x&&s.y===food.y)||(aiAlive&&aiSnake.some(s=>s.x===food.x&&s.y===food.y)));
   food.bob=0;
 }
-
-function spawnParticles(x,y,color,count) {
-  for (let i=0;i<count;i++) {
+function spawnParticles(x,y,color,count){
+  for(let i=0;i<count;i++){
     const a=Math.random()*Math.PI*2,s=1+Math.random()*4;
     particles.push({x:x*GS+GS/2,y:y*GS+GS/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,decay:.02+Math.random()*.05,color,size:2+Math.random()*3});
   }
 }
+function hitsSnake(x,y,s){return s.some(seg=>seg.x===x&&seg.y===y);}
 
-function hitsSnake(x,y,s) { return s.some(seg=>seg.x===x&&seg.y===y); }
-
-function changeDir(dx,dy) {
-  if (paused||gameOver) return;
-  if (dx===-dir.x&&dy===-dir.y) return;
+function changeDir(dx,dy){
+  if(paused||gameOver)return;
+  if(dx===-dir.x&&dy===-dir.y)return;
   nextDir={x:dx,y:dy};
 }
 
-function aiThink() {
-  if (!aiAlive||gameOver) return;
-  const target=snake[snake.length-1];
-  const head=aiSnake[0];
+function aiThink(){
+  if(!aiAlive||gameOver)return;
+  const target=snake[snake.length-1],head=aiSnake[0];
   const body=snake.slice(0,-1);
   const moves=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
   let best=null,bestD=Infinity;
-
-  // Try safe moves first (avoid player body)
-  for (const m of moves) {
-    if (m.x===-aiDir.x&&m.y===-aiDir.y) continue;
+  // Phase 1: avoid player body
+  for(const m of moves){
+    if(m.x===-aiDir.x&&m.y===-aiDir.y)continue;
     const nx=head.x+m.x,ny=head.y+m.y;
-    if (nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
-    if (hitsSnake(nx,ny,aiSnake)) continue;
-    if (hitsSnake(nx,ny,body)) continue;
+    if(nx<0||nx>=COLS||ny<0||ny>=ROWS)continue;
+    if(hitsSnake(nx,ny,aiSnake))continue;
+    if(hitsSnake(nx,ny,body))continue;
     const d=Math.abs(nx-target.x)+Math.abs(ny-target.y);
-    if (d<bestD) { bestD=d; best=m; }
+    if(d<bestD){bestD=d;best=m;}
   }
-  // If stuck, allow hitting player body (AI takes damage)
-  if (!best) {
-    for (const m of moves) {
-      if (m.x===-aiDir.x&&m.y===-aiDir.y) continue;
+  // Phase 2: allow body hits
+  if(!best){
+    for(const m of moves){
+      if(m.x===-aiDir.x&&m.y===-aiDir.y)continue;
       const nx=head.x+m.x,ny=head.y+m.y;
-      if (nx<0||nx>=COLS||ny<0||ny>=ROWS) continue;
-      if (hitsSnake(nx,ny,aiSnake)) continue;
+      if(nx<0||nx>=COLS||ny<0||ny>=ROWS)continue;
+      if(hitsSnake(nx,ny,aiSnake))continue;
       const d=Math.abs(nx-target.x)+Math.abs(ny-target.y);
-      if (d<bestD) { bestD=d; best=m; }
+      if(d<bestD){bestD=d;best=m;}
     }
   }
-  if (!best) return; // No move possible, wait
-
+  if(!best)return;
   aiDir=best;
   const newHead={x:head.x+aiDir.x,y:head.y+aiDir.y};
   const tail=snake[snake.length-1];
-
-  // Hit player tail → player dies
-  if (newHead.x===tail.x&&newHead.y===tail.y) {
-    aiSnake.unshift(newHead);
-    die('AI蛇咬到你的尾巴！');
-    return;
-  }
-  // Hit player body → AI takes damage
-  if (hitsSnake(newHead.x,newHead.y,body)) {
+  if(newHead.x===tail.x&&newHead.y===tail.y){aiSnake.unshift(newHead);die('AI蛇咬到了你的尾巴！');return;}
+  if(hitsSnake(newHead.x,newHead.y,body)){
     aiHP--;
-    document.getElementById('aiHp').textContent='♥'.repeat(aiHP)+'♡'.repeat(3-aiHP);
-    sfxAiHit();
-    spawnParticles(newHead.x,newHead.y,'#ff6b6b',6);
-    if (aiHP<=0) {
-      aiAlive=false;
-      document.getElementById('aiHp').textContent='💀';
-      sfxAiDie();
-      spawnParticles(newHead.x,newHead.y,'#ff4444',15);
-      document.getElementById('msg').textContent='AI蛇被击败！';
-      document.getElementById('msg').className='msg win';
-      return;
+    Q('aiHp').textContent='♥'.repeat(aiHP)+'♡'.repeat(3-aiHP);
+    Q('wrap').classList.add('danger');setTimeout(()=>Q('wrap').classList.remove('danger'),300);
+    aiHitSfx();spawnParticles(newHead.x,newHead.y,'#ff4d5a',6);
+    if(aiHP<=0){
+      aiAlive=false;Q('aiHp').textContent='💀';
+      Q('aiHp').parentElement.querySelector('.lbl').textContent='AI 已死';
+      aiDieSfx();spawnParticles(newHead.x,newHead.y,'#ff4d5a',15);
+      Q('msg').textContent='🎉 AI蛇被击败！';Q('msg').className='msg ok';return;
     }
-    aiSnake.unshift(newHead); aiSnake.pop();
-    return;
+    aiSnake.unshift(newHead);aiSnake.pop();return;
   }
-  aiSnake.unshift(newHead); aiSnake.pop();
+  aiSnake.unshift(newHead);aiSnake.pop();
 }
 
-function step() {
-  if (paused||gameOver) return;
-  time++;
-  dir={x:nextDir.x,y:nextDir.y};
+function step(){
+  if(paused||gameOver)return;
+  time++;dir={x:nextDir.x,y:nextDir.y};
   const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
-  if (head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||snake.some(s=>s.x===head.x&&s.y===head.y)) { die('你撞到了墙壁或自己！'); return; }
-  if (aiAlive&&hitsSnake(head.x,head.y,aiSnake)) { die('你撞到了AI蛇！'); return; }
+  if(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||snake.some(s=>s.x===head.x&&s.y===head.y)){die('你撞到了墙壁或自己！');return;}
+  if(aiAlive&&hitsSnake(head.x,head.y,aiSnake)){die('你撞到了AI蛇！');return;}
   snake.unshift(head);
-  if (head.x===food.x&&head.y===food.y) {
-    score+=10;
-    document.getElementById('score').textContent=score;
-    document.getElementById('len').textContent=snake.length;
-    spawnParticles(food.x,food.y,'#4ecca3',10);
-    spawnParticles(food.x,food.y,'#fff',4);
-    sfxEat(); placeFood();
+  if(head.x===food.x&&head.y===food.y){
+    score+=10;Q('score').textContent=score;Q('len').textContent=snake.length;
+    spawnParticles(food.x,food.y,'#22d172',8);spawnParticles(food.x,food.y,'#fff',3);
+    eatSfx();placeFood();
     speed=Math.max(45,140-snake.length*3);
-    clearInterval(loop);
-    loop=setInterval(()=>{step();draw();},speed);
-  } else { snake.pop(); }
-
-  // AI moves every 2 player steps (slower!)
-  if (aiAlive) {
-    aiStepTimer++;
-    if (aiStepTimer>=2) { aiStepTimer=0; aiThink(); }
-  }
+    clearInterval(loop);loop=setInterval(()=>{step();draw();},speed);
+  }else{snake.pop();}
+  if(aiAlive){aiStepTimer++;if(aiStepTimer>=2){aiStepTimer=0;aiThink();}}
 }
 
-function die(msg) {
-  gameOver=true; clearInterval(loop); loop=null;
-  sfxDie();
-  document.getElementById('msg').textContent='游戏结束！'+msg;
-  document.getElementById('msg').className='msg';
-  document.getElementById('btnPause').textContent='暂停';
-  if (score>best) { best=score; localStorage.setItem('snakeBest',best); document.getElementById('best').textContent=best; }
-  for (const s of snake) spawnParticles(s.x,s.y,'#e94560',4);
-  spawnParticles(snake[0].x,snake[0].y,'#ffaa00',12);
+function die(msg){
+  gameOver=true;clearInterval(loop);loop=null;
+  dieSfx();Q('wrap').classList.add('danger');
+  Q('msg').textContent='💀 '+(msg||'');Q('msg').className='msg';
+  Q('btnPause').textContent='⏯ 暂停';
+  if(score>best){best=score;localStorage.setItem('snakeBest',best);Q('best').textContent=best;}
+  for(const s of snake)spawnParticles(s.x,s.y,'#ff4d5a',3);
+  spawnParticles(snake[0].x,snake[0].y,'#f59e0b',10);
 }
 
-function draw() {
-  try {
-  ctx.clearRect(0,0,canvas.width,canvas.height);
+function draw(){
+  try{
+  X.clearRect(0,0,C.width,C.height);
 
-  // Grid
-  ctx.strokeStyle='rgba(255,255,255,.015)'; ctx.lineWidth=0.5;
-  for (let x=0;x<=COLS;x++){ctx.beginPath();ctx.moveTo(x*GS,0);ctx.lineTo(x*GS,canvas.height);ctx.stroke();}
-  for (let y=0;y<=ROWS;y++){ctx.beginPath();ctx.moveTo(0,y*GS);ctx.lineTo(canvas.width,y*GS);ctx.stroke();}
+  // Subtle grid
+  X.strokeStyle='rgba(255,255,255,.012)';X.lineWidth=.5;
+  for(let x=0;x<=COLS;x++){X.beginPath();X.moveTo(x*GS,0);X.lineTo(x*GS,C.height);X.stroke();}
+  for(let y=0;y<=ROWS;y++){X.beginPath();X.moveTo(0,y*GS);X.lineTo(C.width,y*GS);X.stroke();}
 
-  // Food
+  // ── Food ──
   food.bob=Math.sin(time*.15)*3;
   const fcx=food.x*GS+GS/2,fcy=food.y*GS+GS/2+food.bob;
-  const glow=ctx.createRadialGradient(fcx,fcy,2,fcx,fcy,GS*1.2);
-  glow.addColorStop(0,'rgba(233,69,96,.5)');glow.addColorStop(0.5,'rgba(233,69,96,.1)');glow.addColorStop(1,'transparent');
-  ctx.fillStyle=glow;ctx.fillRect(food.x*GS-GS,food.y*GS-GS,GS*3,GS*3);
-  ctx.fillStyle='#e94560';ctx.shadowColor='#e94560';ctx.shadowBlur=10;
-  ctx.beginPath();ctx.arc(fcx,fcy,GS/2-2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-  ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(fcx-2,fcy-3,GS/5,0,Math.PI*2);ctx.fill();
+  const glow=X.createRadialGradient(fcx,fcy,2,fcx,fcy,GS*1.3);
+  glow.addColorStop(0,'rgba(255,77,90,.55)');glow.addColorStop(.5,'rgba(255,77,90,.08)');glow.addColorStop(1,'transparent');
+  X.fillStyle=glow;X.fillRect(food.x*GS-GS,food.y*GS-GS,GS*3,GS*3);
+  X.fillStyle='#ff4d5a';X.shadowColor='#ff4d5a';X.shadowBlur=12;
+  X.beginPath();X.arc(fcx,fcy,GS/2-2,0,Math.PI*2);X.fill();X.shadowBlur=0;
+  X.fillStyle='rgba(255,255,255,.3)';X.beginPath();X.arc(fcx-2,fcy-3,GS/5,0,Math.PI*2);X.fill();
 
-  // AI Snake (bright red, drawn first so player draws on top)
-  if (aiAlive) {
-    for (let i=aiSnake.length-1;i>=0;i--) {
+  // ── AI Snake ──
+  if(aiAlive){
+    for(let i=aiSnake.length-1;i>=0;i--){
       const s=aiSnake[i],cx=s.x*GS+GS/2,cy=s.y*GS+GS/2;
-      ctx.fillStyle=i===0?'#ff4444':`rgb(${200-30*i},${50-10*i},${50-10*i})`;
-      ctx.shadowColor=i===0?'#ff4444':'#cc3333';ctx.shadowBlur=i===0?8:3;
+      if(i===0){
+        const gh=X.createRadialGradient(cx,cy,0,cx,cy,GS);
+        gh.addColorStop(0,'rgba(255,77,90,.25)');gh.addColorStop(1,'transparent');
+        X.fillStyle=gh;X.fillRect(cx-GS,cy-GS,GS*2,GS*2);
+        X.fillStyle='#ff4d5a';X.shadowColor='#ff4d5a';X.shadowBlur=12;
+      }else{
+        X.fillStyle=`rgb(${220-25*i},${55-12*i},${55-12*i})`;
+        X.shadowColor='rgba(255,60,60,.4)';X.shadowBlur=4;
+      }
       const pad=i===0?1:2;
-      roundRect(s.x*GS+pad,s.y*GS+pad,GS-pad*2,GS-pad*2,i===0?8:5);
+      roundRect(s.x*GS+pad,s.y*GS+pad,GS-pad*2,GS-pad*2,i===0?9:6);
     }
-    ctx.shadowBlur=0;
-    // AI eyes
+    X.shadowBlur=0;
     const ah=aiSnake[0],ahx=ah.x*GS+GS/2,ahy=ah.y*GS+GS/2;
-    ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=2;
-    ctx.beginPath();ctx.arc(ahx-3,ahy-3,3,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.arc(ahx+3,ahy-3,3,0,Math.PI*2);ctx.fill();
-    ctx.shadowBlur=0;ctx.fillStyle='#111';
-    ctx.beginPath();ctx.arc(ahx-3+aiDir.x,ahy-3+aiDir.y,1.5,0,Math.PI*2);ctx.fill();
-    ctx.beginPath();ctx.arc(ahx+3+aiDir.x,ahy-3+aiDir.y,1.5,0,Math.PI*2);ctx.fill();
+    X.fillStyle='#fff';X.shadowColor='#fff';X.shadowBlur=2;
+    X.beginPath();X.arc(ahx-3,ahy-4,3.5,0,Math.PI*2);X.fill();
+    X.beginPath();X.arc(ahx+3,ahy-4,3.5,0,Math.PI*2);X.fill();
+    X.shadowBlur=0;X.fillStyle='#111';
+    X.beginPath();X.arc(ahx-3+aiDir.x,ahy-4+aiDir.y,1.8,0,Math.PI*2);X.fill();
+    X.beginPath();X.arc(ahx+3+aiDir.x,ahy-4+aiDir.y,1.8,0,Math.PI*2);X.fill();
   }
 
-  // Player Snake (green)
-  for (let i=snake.length-1;i>=0;i--) {
+  // ── Player Snake ──
+  for(let i=snake.length-1;i>=0;i--){
     const s=snake[i],cx=s.x*GS+GS/2,cy=s.y*GS+GS/2;
     const t=i/Math.max(1,snake.length-1);
-    const hue=150+(200-150)*(1-t),sat=60+30*(1-t),lit=30+40*t;
+    const hue=155+(210-155)*(1-t),sat=55+35*(1-t),lit=28+45*t;
     if(i===0){
-      ctx.fillStyle=`hsla(${hue},${sat+20}%,${lit+15}%,1)`;
-      ctx.shadowColor=`hsla(${hue},${sat}%,${lit}%,.8)`;ctx.shadowBlur=10;
+      X.fillStyle=`hsla(${hue},${sat+20}%,${lit+15}%,1)`;
+      X.shadowColor=`hsla(${hue},${sat}%,${lit}%,.85)`;X.shadowBlur=12;
     }else{
-      const g=ctx.createRadialGradient(cx,cy,0,cx,cy,GS/2-2);
-      g.addColorStop(0,`hsla(${hue},${sat}%,${lit+10}%,.8)`);
-      g.addColorStop(1,`hsla(${hue},${sat-10}%,${lit-5}%,.7)`);
-      ctx.fillStyle=g;ctx.shadowColor=`hsla(${hue},${sat}%,${lit}%,.5)`;ctx.shadowBlur=4;
+      const g=X.createRadialGradient(cx,cy,0,cx,cy,GS/2-2);
+      g.addColorStop(0,`hsla(${hue},${sat}%,${lit+12}%,.82)`);
+      g.addColorStop(1,`hsla(${hue},${sat-8}%,${lit-4}%,.65)`);
+      X.fillStyle=g;X.shadowColor=`hsla(${hue},${sat}%,${lit}%,.4)`;X.shadowBlur=4;
     }
     const pad=i===0?1:2;
-    roundRect(s.x*GS+pad,s.y*GS+pad,GS-pad*2,GS-pad*2,i===0?8:6);
+    roundRect(s.x*GS+pad,s.y*GS+pad,GS-pad*2,GS-pad*2,i===0?9:6);
   }
-  ctx.shadowBlur=0;
+  X.shadowBlur=0;
 
   // Player eyes
   const h=snake[0],hcx=h.x*GS+GS/2,hcy=h.y*GS+GS/2,eo=5;
@@ -302,77 +376,70 @@ function draw() {
   else if(dir.x===-1){e1x=hcx-eo;e1y=hcy-4;e2x=hcx-eo;e2y=hcy+5;}
   else if(dir.y===1){e1x=hcx-4;e1y=hcy+eo;e2x=hcx+5;e2y=hcy+eo;}
   else{e1x=hcx-4;e1y=hcy-eo;e2x=hcx+5;e2y=hcy-eo;}
-  ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=2;
-  ctx.beginPath();ctx.arc(e1x,e1y,4,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.arc(e2x,e2y,4,0,Math.PI*2);ctx.fill();
-  ctx.shadowBlur=0;ctx.fillStyle='#111';
-  ctx.beginPath();ctx.arc(e1x+dir.x*1.5,e1y+dir.y*1.5,2,0,Math.PI*2);ctx.fill();
-  ctx.beginPath();ctx.arc(e2x+dir.x*1.5,e2y+dir.y*1.5,2,0,Math.PI*2);ctx.fill();
+  X.fillStyle='#fff';X.shadowColor='#fff';X.shadowBlur=2;
+  X.beginPath();X.arc(e1x,e1y,4,0,Math.PI*2);X.fill();
+  X.beginPath();X.arc(e2x,e2y,4,0,Math.PI*2);X.fill();
+  X.shadowBlur=0;X.fillStyle='#111';
+  X.beginPath();X.arc(e1x+dir.x*1.5,e1y+dir.y*1.5,2,0,Math.PI*2);X.fill();
+  X.beginPath();X.arc(e2x+dir.x*1.5,e2y+dir.y*1.5,2,0,Math.PI*2);X.fill();
 
   // Particles
   for(const p of particles){
     p.x+=p.vx;p.y+=p.vy;p.life-=p.decay;
     if(p.life<=0)continue;
-    ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=4;
-    ctx.beginPath();ctx.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);ctx.fill();
+    X.globalAlpha=p.life;X.fillStyle=p.color;X.shadowColor=p.color;X.shadowBlur=4;
+    X.beginPath();X.arc(p.x,p.y,p.size*p.life,0,Math.PI*2);X.fill();
   }
-  ctx.globalAlpha=1;ctx.shadowBlur=0;
+  X.globalAlpha=1;X.shadowBlur=0;
   particles=particles.filter(p=>p.life>0);
 
   // Pause overlay
   if(paused){
-    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.fillStyle='#fff';ctx.font='bold 28px "Segoe UI",sans-serif';ctx.textAlign='center';
-    ctx.fillText('⏸ 已暂停',canvas.width/2,canvas.height/2);ctx.textAlign='start';
+    X.fillStyle='rgba(0,0,0,.6)';
+    X.fillRect(0,0,C.width,C.height);
+    X.fillStyle='#fff';X.font='bold 32px var(--font)';X.textAlign='center';
+    X.fillText('⏸ 已暂停',C.width/2,C.height/2);X.textAlign='start';
   }
-
-  // Debug panel
-  ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(canvas.width-200,0,200,70);
-  ctx.fillStyle='#fff';ctx.font='12px "Segoe UI",sans-serif';ctx.textAlign='right';
-  ctx.fillText(`AI: ${aiAlive?'存活':'死亡'} | HP:${aiHP} | 计时:${aiStepTimer} | (${aiAlive?aiSnake[0].x:'-'},${aiAlive?aiSnake[0].y:'-'})`,canvas.width-8,20);
-  ctx.fillText(`玩家: (${snake[0].x},${snake[0].y}) 尾:(${snake[snake.length-1].x},${snake[snake.length-1].y})`,canvas.width-8,40);
-  ctx.fillText(`speed:${speed}ms | 时间:${time}`,canvas.width-8,58);
-  ctx.textAlign='start';
-
-  } catch(e) {
-    ctx.fillStyle='#f00'; ctx.font='14px monospace';
-    ctx.fillText('ERROR: '+e.message, 10, 20);
-  }
+  }catch(e){X.fillStyle='#f00';X.font='14px monospace';X.fillText('ERR: '+e.message,10,20);}
 }
 
 function roundRect(x,y,w,h,r){
-  ctx.beginPath();
-  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
-  ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
-  ctx.closePath();ctx.fill();
+  X.beginPath();
+  X.moveTo(x+r,y);X.lineTo(x+w-r,y);
+  X.quadraticCurveTo(x+w,y,x+w,y+r);
+  X.lineTo(x+w,y+h-r);X.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  X.lineTo(x+r,y+h);X.quadraticCurveTo(x,y+h,x,y+h-r);
+  X.lineTo(x,y+r);X.quadraticCurveTo(x,y,x+r,y);
+  X.closePath();X.fill();
 }
 
-function startLoop() { if(loop)clearInterval(loop); loop=setInterval(()=>{step();draw();},speed); }
+function startLoop(){if(loop)clearInterval(loop);loop=setInterval(()=>{step();draw();},speed);}
 
-// Controls
+// ── Controls ──
 document.addEventListener('keydown',e=>{
-  initAudio();
+  iA();
   if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){e.preventDefault();changeDir(0,-1);}
   else if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){e.preventDefault();changeDir(0,1);}
   else if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){e.preventDefault();changeDir(-1,0);}
   else if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){e.preventDefault();changeDir(1,0);}
-  else if(e.key===' '){e.preventDefault();if(!gameOver){paused=!paused;document.getElementById('btnPause').textContent=paused?'继续':'暂停';document.getElementById('msg').textContent=paused?'已暂停':'';}}
+  else if(e.key===' '){e.preventDefault();if(!gameOver){paused=!paused;Q('btnPause').textContent=paused?'▶ 继续':'⏯ 暂停';Q('msg').textContent=paused?'已暂停':'';Q('msg').className=paused?'msg ok':'msg';}}
   else if(e.key==='r'||e.key==='R'){e.preventDefault();if(loop)clearInterval(loop);init();startLoop();}
 });
-document.getElementById('btnPause').addEventListener('click',()=>{initAudio();if(!gameOver){paused=!paused;document.getElementById('btnPause').textContent=paused?'继续':'暂停';document.getElementById('msg').textContent=paused?'已暂停':'';}});
-document.getElementById('btnRestart').addEventListener('click',()=>{initAudio();if(loop)clearInterval(loop);init();startLoop();});
-document.querySelector('.dpad .up').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();changeDir(0,-1);});
-document.querySelector('.dpad .down').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();changeDir(0,1);});
-document.querySelector('.dpad .left').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();changeDir(-1,0);});
-document.querySelector('.dpad .right').addEventListener('pointerdown',e=>{e.preventDefault();initAudio();changeDir(1,0);});
+
+Q('btnPause').addEventListener('click',()=>{iA();if(!gameOver){paused=!paused;Q('btnPause').textContent=paused?'▶ 继续':'⏯ 暂停';Q('msg').textContent=paused?'已暂停':'';Q('msg').className=paused?'msg ok':'msg';}});
+Q('btnRestart').addEventListener('click',()=>{iA();if(loop)clearInterval(loop);init();startLoop();});
+
+document.querySelector('.dpad .up').addEventListener('pointerdown',e=>{e.preventDefault();iA();changeDir(0,-1);});
+document.querySelector('.dpad .down').addEventListener('pointerdown',e=>{e.preventDefault();iA();changeDir(0,1);});
+document.querySelector('.dpad .left').addEventListener('pointerdown',e=>{e.preventDefault();iA();changeDir(-1,0);});
+document.querySelector('.dpad .right').addEventListener('pointerdown',e=>{e.preventDefault();iA();changeDir(1,0);});
+
 let tsx,tsy;
-canvas.addEventListener('touchstart',e=>{e.preventDefault();initAudio();if(e.touches.length===1){tsx=e.touches[0].clientX;tsy=e.touches[0].clientY;}},{passive:false});
-canvas.addEventListener('touchend',e=>{if(gameOver){if(loop)clearInterval(loop);init();startLoop();return;}if(tsx==null)return;const dx=(e.changedTouches[0]?.clientX||0)-tsx,dy=(e.changedTouches[0]?.clientY||0)-tsy;if(Math.max(Math.abs(dx),Math.abs(dy))<15)return;if(Math.abs(dx)>Math.abs(dy))changeDir(dx>0?1:-1,0);else changeDir(0,dy>0?1:-1);tsx=null;tsy=null;});
-canvas.addEventListener('click',()=>{initAudio();if(gameOver){if(loop)clearInterval(loop);init();startLoop();}});
-document.getElementById('hint').textContent=('ontouchstart' in window)?'滑动屏幕操控  |  躲避红色AI蛇！':'方向键/WASD移动 | 空格暂停 | R重开 | 躲避红色AI蛇！';
+C.addEventListener('touchstart',e=>{e.preventDefault();iA();if(e.touches.length===1){tsx=e.touches[0].clientX;tsy=e.touches[0].clientY;}},{passive:false});
+C.addEventListener('touchend',e=>{if(gameOver){if(loop)clearInterval(loop);init();startLoop();return;}if(tsx==null)return;const dx=(e.changedTouches[0]?.clientX||0)-tsx,dy=(e.changedTouches[0]?.clientY||0)-tsy;if(Math.max(Math.abs(dx),Math.abs(dy))<15)return;if(Math.abs(dx)>Math.abs(dy))changeDir(dx>0?1:-1,0);else changeDir(0,dy>0?1:-1);tsx=null;tsy=null;});
+C.addEventListener('click',()=>{iA();if(gameOver){if(loop)clearInterval(loop);init();startLoop();}});
+
+Q('hint').textContent=('ontouchstart' in window)?'滑动屏幕操控 · 躲避红色AI蛇':'方向键 / WASD 移动 · 空格暂停 · R 重开 · 保护尾巴！';
 
 init();startLoop();draw();
 </script>
